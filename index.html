@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat Trick</title>
+<meta name="description" content="Seat one cat in every row, column and room, and make every color a trick. A cat logic puzzle with a new board every day.">
+<meta property="og:title" content="Cat Trick">
+<meta property="og:description" content="Seat one cat in every row, column and room, and make every color a trick. A cat logic puzzle with a new board every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teditors.github.io/cat-trick/">
+<meta property="og:image" content="https://teditors.github.io/cat-trick/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b0b23">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10.5 6.2C8.6 4.8 6.6 5.8 6.5 8.2L5 32C4.2 50 15.5 60 32 60S59.8 50 59 32L57.5 8.2C57.4 5.8 55.4 4.8 53.5 6.2L41.5 15.6C35.5 13.8 28.5 13.8 22.500 15.600Z' fill='%23f28a2b' stroke='%231c0b16' stroke-width='3'/%3E%3Cpath d='M5.500 29.500H58.500L57.500 33.500H54.500C54.500 41 50 45 44.500 45S35.500 41 34.800 34.800H29.200C28.500 41 25 45 19.500 45S9.500 41 9.500 33.500H6.500Z' fill='%23e3174a'/%3E%3Cpath d='M12.200 32.300H27C26.800 38.500 24 42.500 19.500 42.500S12.200 38.500 12.200 32.300ZM37 32.300H51.800C51.800 38.500 49 42.500 44.500 42.500S37.200 38.500 37 32.300Z' fill='%231c0b16'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&family=Limelight&display=swap">
+<style>
+/* A small theater. Light carries the information: a lit square is still possible,
+   a dark one is ruled out, a spotlight is a pick. One palette, day and night. */
+:root{color-scheme:dark;
+  --velvet:#86112e;--fold:#6b0b23;--sheen:#981a3b;--ink:#1c0b16;--lime:#fff7ec;--lemon:#f9dd62;
+  --t0:#f79db9;--t1:#7fbdf3;--t2:#f9dd62;--alarm:#ff3b30}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:repeating-linear-gradient(90deg,var(--fold) 0,var(--velvet) 20px,var(--sheen) 34px,var(--velvet) 48px,var(--fold) 68px);
+  color:var(--lime);font:17px/1.45 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Limelight,Broadway,Jost,serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.c0{--fur:#fffaf2;--mark:#8d8496;--line:#1c0b16;--ear:#f7a6b8;--nose:#e8708c}
+.c1{--fur:#f28a2b;--mark:#9c3a0c;--line:#1c0b16;--ear:#ffc9a3;--nose:#7c2a0a}
+.c2{--fur:#37313f;--mark:#8b829c;--line:#fff3e2;--ear:#7b5a70;--nose:#f39ab0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="head" viewBox="0 0 64 64"><path d="M10.500 6.200C8.600 4.800 6.600 5.800 6.500 8.200L5 32C4.200 50 15.500 60 32 60C48.500 60 59.800 50 59 32L57.500 8.200C57.400 5.800 55.400 4.800 53.500 6.200L41.500 15.600C35.500 13.800 28.500 13.800 22.500 15.600Z" fill="var(--fur)" stroke="#1c0b16" stroke-width="3" stroke-linejoin="round"/><path d="M11 12.500L10.300 24.500 18.800 18.600ZM53 12.500L53.700 24.500 45.200 18.600Z" fill="var(--ear)"/></symbol>
+<symbol id="m1" viewBox="0 0 64 64"><path d="M32 17V26M24 18.500L25.500 25.500M40 18.500L38.500 25.500M8 41L14.500 42.500M10 49L16 48.500M56 41L49.500 42.500M54 49L48 48.500" fill="none" stroke="var(--mark)" stroke-width="4.200" stroke-linecap="round"/></symbol>
+<symbol id="m2" viewBox="0 0 64 64"><path d="M34 14.900C37 14.900 39 15 41.500 15.600L53.500 6.200C55.400 4.800 57.400 5.800 57.500 8.200L59 32C59.200 37 58.700 40.500 57.500 44C50 48 36 46 33 36C31 29 31 21 34 14.900ZM6.300 43C8.500 50 13 55 19 57.700C22 53 16 43 6.300 43Z" fill="var(--mark)"/><path d="M10.500 6.200C8.600 4.800 6.600 5.800 6.500 8.200L5 32C4.200 50 15.500 60 32 60C48.500 60 59.800 50 59 32L57.500 8.200C57.400 5.800 55.400 4.800 53.500 6.200L41.500 15.600C35.500 13.800 28.500 13.800 22.500 15.600Z" fill="none" stroke="#1c0b16" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="mug" viewBox="0 0 64 64"><path d="M29.200 45.800H34.800L32 49Z" fill="var(--nose)" stroke="var(--nose)" stroke-width="1.600" stroke-linejoin="round"/><path d="M32 49.500V51.500Q29.500 54.800 26.500 52.800M32 51.500Q34.500 54.800 37.500 52.800" fill="none" stroke="var(--line)" stroke-width="1.700" stroke-linecap="round"/></symbol>
+<symbol id="e0" viewBox="0 0 64 64"><path d="M13.500 35.500Q20.500 42.500 27.500 35.500M36.500 35.500Q43.500 42.500 50.500 35.500" fill="none" stroke="var(--line)" stroke-width="3.600" stroke-linecap="round"/></symbol>
+<symbol id="e1" viewBox="0 0 64 64"><g fill="#c8f04a" stroke="#1c0b16" stroke-width="2.400"><circle cx="20.500" cy="36" r="7.800"/><circle cx="43.500" cy="36" r="7.800"/></g><g fill="#1c0b16"><ellipse cx="20.500" cy="36" rx="3.200" ry="5"/><ellipse cx="43.500" cy="36" rx="3.200" ry="5"/></g><g fill="#fff"><circle cx="22.300" cy="33.300" r="1.700"/><circle cx="45.300" cy="33.300" r="1.700"/></g></symbol>
+<symbol id="e2" viewBox="0 0 64 64"><path d="M5.500 29.500H58.500L57.500 33.500H54.500C54.500 41 50 45 44.500 45C39 45 35.500 41 34.800 34.800H29.200C28.500 41 25 45 19.500 45C14 45 9.500 41 9.500 33.500H6.500Z" fill="#e3174a" stroke="#e3174a" stroke-width="2" stroke-linejoin="round"/><path d="M12.200 32.300H27C26.800 38.500 24 42.500 19.500 42.500C15 42.500 12.200 38.500 12.200 32.300ZM37 32.300H51.800C51.800 38.500 49 42.500 44.500 42.500C40 42.500 37.200 38.500 37 32.300Z" fill="#1c0b16"/><path d="M15.500 34.500L18 39M40.300 34.500L42.800 39" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></symbol>
+<symbol id="s0" viewBox="0 0 24 24"><path d="M12 21C5 15 2 11.500 2 7.800 2 5 4.200 3 6.800 3 9 3 11 4.300 12 6.300 13 4.300 15 3 17.200 3 19.800 3 22 5 22 7.800 22 11.500 19 15 12 21Z"/></symbol>
+<symbol id="s1" viewBox="0 0 24 24"><path d="M12 2C17 7.500 21.500 10.500 21.500 14.300 21.500 17 19.600 18.800 17.200 18.800 15.600 18.800 14.200 18 13.300 16.900 13.600 19.200 14.400 20.900 16 22H8C9.600 20.900 10.400 19.200 10.700 16.900 9.800 18 8.400 18.800 6.800 18.800 4.400 18.800 2.500 17 2.500 14.300 2.500 10.500 7 7.500 12 2Z"/></symbol>
+<symbol id="s2" viewBox="0 0 24 24"><path d="M12 1.500L20.500 12 12 22.500 3.500 12Z"/></symbol>
+<clipPath id="rim"><path d="M-10 -40H160V46H133A58 8 0 0 1 17 46H-10Z"/></clipPath>
+</defs></svg>
+
+<style>
+main{max-width:1080px;margin:auto;padding:8px 12px 16px;display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px;padding:0 2px}
+h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap}
+#bill{text-align:right;line-height:1.2;font-size:16px;font-variant-numeric:tabular-nums}
+#bill b{display:block;font-weight:600}
+#ask{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--lime);background:none;font:600 23px/1 Jost,sans-serif;padding:0}
+#levels{display:flex;background:var(--ink);border-radius:12px;padding:2px;gap:2px}
+#levels button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;padding:0 2px;font-weight:500}
+#levels [aria-selected=true]{background:var(--lemon);color:var(--ink);font-weight:600}
+#frame{--b:11px;background:var(--ink);padding:var(--b);border-radius:14px;position:relative;justify-self:center;width:100%}
+#frame::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:radial-gradient(circle,#fff2b8 24%,#0000 31%) top/18px var(--b) round,radial-gradient(circle,#fff2b8 24%,#0000 31%) bottom/18px var(--b) round,
+   radial-gradient(circle,#fff2b8 24%,#0000 31%) left/var(--b) 18px round,radial-gradient(circle,#fff2b8 24%,#0000 31%) right/var(--b) 18px round;
+  background-repeat:round no-repeat,round no-repeat,no-repeat round,no-repeat round}
+#board{position:relative;display:grid;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:5px}
+#board [role=row]{display:contents}
+.cell{position:relative;border:0;padding:0;margin:0;border-radius:0;display:grid;place-items:center;background:var(--room);box-shadow:inset 0 0 0 .5px #1c0b1655;transition:background-color .16s}
+.t0{--room:var(--t0);--dim:#6a3049}.t1{--room:var(--t1);--dim:#30466b}.t2{--room:var(--t2);--dim:#6b5a2b}
+.cat{width:86%;height:86%;display:block;transition:opacity .16s;pointer-events:none}
+.cell .suit{position:absolute;right:5%;bottom:5%;width:20%;height:20%;fill:#1c0b16cc;pointer-events:none}
+.dark{background:var(--dim)}
+.dark .cat{opacity:.24}
+.dark .suit{fill:#fff7ec77}
+.pick{background:radial-gradient(circle,#fffdf4 0 66%,var(--room) 69%)}
+.pick .cat{animation:pop .28s cubic-bezier(.3,1.700,.5,1)}
+.pick .suit{display:none}
+@keyframes pop{from{transform:scale(.7)}}
+.cell:focus-visible{outline:3px solid var(--ink);outline-offset:-4px;box-shadow:inset 0 0 0 7px #fff;z-index:1}
+.clash{background:radial-gradient(circle,#fffdf4 0 60%,var(--alarm) 63%)}
+.clash::after{content:"!";position:absolute;top:3%;right:4%;width:34%;height:34%;display:grid;place-items:center;border-radius:50%;background:var(--alarm);color:#fff;font:700 clamp(12px,3.400vw,17px)/1 Jost,sans-serif}
+.ring::before{content:"";position:absolute;inset:5%;border:3px solid #fff;outline:2px solid var(--ink);border-radius:26%;pointer-events:none}
+[data-n="9"] .ring::before{inset:3%;border-width:2px;outline-width:1.500px}
+.out::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(45deg,#0000 46%,var(--ink) 46% 48%,#fff 48% 52%,var(--ink) 52% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,var(--ink) 46% 48%,#fff 48% 52%,var(--ink) 52% 54%,#0000 54%);-webkit-mask:radial-gradient(circle,#000 58%,#0000 60%);mask:radial-gradient(circle,#000 58%,#0000 60%)}
+#walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4px;stroke-linecap:square}
+#walls path{vector-effect:non-scaling-stroke}
+#frame.won::before{animation:twinkle .36s steps(2,jump-none) 7 alternate}
+@keyframes twinkle{to{opacity:.2}}
+.over .pick .cat{animation:bow .5s ease-in-out 3 alternate}
+@keyframes bow{to{transform:translateY(-9%) rotate(6deg)}}
+
+#say{min-height:5.300em;font-size:16px;line-height:1.320;display:grid;align-content:center;text-align:center;text-wrap:balance;padding:0 2px}
+#hats{display:flex;justify-content:center;gap:8px;margin:0 -12px;padding:0 12px 6px;background:linear-gradient(#0000 60%,#4a0819 60%)}
+.act{flex:0 1 122px;text-align:center;font-size:16px;line-height:1.25}
+.act b{display:block;font-weight:500;min-height:1.250em}
+.act.good b{color:var(--lemon);font-weight:600}
+.act.bad b{color:#ffc2bd}
+.act.bad .hat{animation:shake .32s linear}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.hat{display:block;width:100%;overflow:visible}
+.felt{fill:var(--room)}.shade{fill:#1c0b16;opacity:.16}
+.up{animation:rise .34s cubic-bezier(.3,1.500,.5,1) backwards}
+@keyframes rise{from{transform:translateY(48px)}}
+#tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.btn{min-height:50px;border:2px solid #fff7ec88;border-radius:12px;background:var(--fold);padding:4px 2px;font-size:16px;font-weight:500;line-height:1.1}
+.btn.main{background:var(--lemon);border-color:var(--lemon);color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+@media (hover:hover){.btn:not(:disabled):hover{border-color:var(--lime)}}
+/* Side by side: hats under the board at first, beside it once there is room. */
+@media (min-width:680px){
+  main{--side:clamp(224px,27vw,330px);gap:14px 24px;padding:16px 24px 28px;
+    grid-template:"top top" "tabs tabs" "board say" 1fr "board tools" "hats hats"/min(100% - var(--side) - 24px,max(340px,100vh - 292px)) minmax(0,1fr)}
+  header{grid-area:top}
+  #levels{grid-area:tabs;justify-self:start;width:min(100%,520px)}
+  #frame{--b:14px;grid-area:board;align-self:start}
+  #say{grid-area:say;font-size:18px;line-height:1.400}
+  #hats{grid-area:hats;margin:0 -24px;gap:20px}
+  .act{flex-basis:150px}
+  #tools{grid-area:tools;grid-template-columns:1fr 1fr}
+}
+@media (min-width:1000px){
+  main{grid-template:"top top" "tabs tabs" "board say" "board hats" 1fr "board tools"/min(100% - var(--side) - 24px,max(380px,100vh - 172px)) minmax(0,1fr)}
+  #say{min-height:7.200em}
+  #hats{margin:0;padding:0;background:none;align-items:center;gap:8px}
+}
+</style>
+<main>
+  <header>
+    <h1>Cat Trick</h1>
+    <div id="bill"><b id="which"></b><span id="clock"></span></div>
+    <button id="ask" type="button" aria-label="How to play">?</button>
+  </header>
+  <div id="levels" role="tablist" aria-label="Boards">
+    <button type="button" role="tab" data-tab="today">Today</button>
+    <button type="button" role="tab" data-tab="kitten">Kitten</button>
+    <button type="button" role="tab" data-tab="house">House</button>
+    <button type="button" role="tab" data-tab="alley">Alley</button>
+    <button type="button" role="tab" data-tab="tiger">Tiger</button>
+  </div>
+  <div id="frame"><div id="board" role="grid" aria-label="Board of cats"></div></div>
+  <p id="say" role="status">Pick one cat in every row, column and room, none touching. Each color's three must make a trick.</p>
+  <div id="hats"></div>
+  <div id="tools">
+    <button class="btn" type="button" id="undo">Undo</button>
+    <button class="btn main" type="button" id="hint">Hint</button>
+    <button class="btn" type="button" id="clear">Start over</button>
+    <button class="btn" type="button" id="next">New board</button>
+  </div>
+</main>
+
+<style>
+#rules{background:var(--lemon);color:var(--ink);padding:36px max(16px,4vw) 44px;color-scheme:light;position:relative}
+#rules::before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:radial-gradient(circle at 50% 100%,var(--lemon) 12.500px,#0000 13px) 50% 0/26px 14px}
+#rules :focus-visible{outline-color:var(--ink)}
+.wrap{max-width:1032px;margin:auto;display:grid;gap:30px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#rules h2{font-size:clamp(32px,6vw,46px);grid-column:1/-1}
+#rules h3{font-size:24px;margin-bottom:8px}
+#rules p+p{margin-top:10px}
+#rules p{max-width:62ch}
+.pic{margin:14px 0 0}
+@media (min-width:1000px){.wide{grid-column:span 2}}
+#mini{width:min(100%,236px);aspect-ratio:1;display:grid;position:relative;border:5px solid var(--ink);border-radius:8px;overflow:hidden}
+.trick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:2px solid var(--ink);line-height:1.250}
+.trick:last-child{border-bottom:2px solid var(--ink)}
+.trick span:first-child{display:flex}
+.trick .cat{width:46px;height:46px}
+.trick b{display:block}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;line-height:1.2;max-width:330px}
+.steps .cell{aspect-ratio:1;border:4px solid var(--ink);border-radius:8px;margin-bottom:6px}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+.opt input{appearance:none;flex:none;width:50px;height:30px;border-radius:15px;border:3px solid var(--ink);background:#fff7ec;position:relative;margin:0;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .14s}
+.opt input:checked{background:var(--velvet)}
+.opt input:checked::after{transform:translateX(20px);background:var(--lemon)}
+#jump{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#jump select,#jump input{height:48px;border:3px solid var(--ink);border-radius:10px;background:#fff7ec;color:var(--ink);padding:0 10px;font-size:17px}
+#jump input{width:88px}
+#jump button{height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--lime);padding:0 20px;font-weight:600}
+.small{font-size:15px}
+</style>
+<section id="rules">
+  <div class="wrap">
+    <h2>How the act works</h2>
+    <div>
+      <h3>Seat the cats</h3>
+      <p>Every square already has a cat in it. Pick exactly one in each row, each column and each walled room. Picked cats never touch, not even at the corners.</p>
+      <div class="pic" id="mini" role="img" aria-label="A finished board with six picked cats"></div>
+    </div>
+    <div>
+      <h3>Make every color a trick</h3>
+      <p>Rooms come in threes: pink with a heart, blue with a spade, yellow with a diamond. The three cats you pick from one color share a hat. Check their coats, then their markings, then their eyes. Each time, the three must be all the same or all different. Two alike and one odd spoils the trick.</p>
+      <div class="pic" id="tricks"></div>
+    </div>
+    <div>
+      <h3>Work the lights</h3>
+      <p>Tap a cat to put its light out. Tap again to pick it. A third tap puts everything back. Drag to put out a whole line of lights.</p>
+      <div class="pic steps" id="steps"></div>
+      <p style="margin-top:14px">Every board has one answer, and you never have to guess. Hint finds the easiest next step and says why it works.</p>
+      <p class="small">On a keyboard: arrows move, space taps, X puts a light out, C picks, U undoes, H hints.</p>
+    </div>
+    <div class="wide">
+      <h3>Pick your board</h3>
+      <p>Kitten is 6 by 6, and everyone's eyes are the same. House is 6 by 6 with all three things to check. Alley and Tiger are 9 by 9, and Tiger is the mean one.</p>
+      <p>Today changes at midnight: a House board on weekdays, an Alley board on weekends. Every board is the same for everyone who opens it, so you can race someone on the same number.</p>
+      <form id="jump">
+        <select id="jumpLevel" aria-label="Level"><option value="kitten">Kitten</option><option value="house">House</option><option value="alley">Alley</option><option value="tiger">Tiger</option></select>
+        <input id="jumpNumber" type="number" min="1" max="99999" inputmode="numeric" aria-label="Board number" value="1">
+        <button type="submit">Play it</button>
+      </form>
+    </div>
+    <div>
+      <h3>Settings</h3>
+      <label class="opt"><input type="checkbox" id="optAuto" checked> Put out the lights around a picked cat</label>
+      <label class="opt"><input type="checkbox" id="optClock" checked> Show the clock</label>
+      <p class="small" id="tally"></p>
+      <p class="small">The seating comes from cat sudoku games like Meowdoku, the tricks from the card game Set. Cat Trick isn't connected with either of them.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#finale{border:0;padding:0;width:min(100% - 24px,540px);max-width:none;max-height:calc(100% - 24px);border-radius:18px;color:var(--lime);overflow:hidden auto;text-align:center;
+  background:repeating-linear-gradient(90deg,var(--fold) 0,var(--velvet) 20px,var(--sheen) 34px,var(--velvet) 48px,var(--fold) 68px);box-shadow:0 0 0 5px var(--ink),0 0 0 8px var(--lemon)}
+#finale::backdrop{background:#1c0b16d9}
+.show{padding:24px 16px 18px}
+.show h2{font-size:clamp(46px,14vw,68px)}
+#curtsy{display:flex;justify-content:center;gap:4px;margin:34px 20px 0;padding:30px 20px 24px;background:var(--lime);border-radius:50%;box-shadow:0 0 0 7px var(--velvet),0 0 0 11px var(--lime),0 0 0 17px var(--velvet),0 0 0 19px var(--lime)}
+#curtsy .act{flex-basis:138px}
+#why{display:grid;gap:3px;margin:34px 0 10px;line-height:1.3;text-wrap:balance}
+#time{font-weight:600;font-size:20px}
+#bows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#again{grid-column:1/-1}
+.bit{position:fixed;top:-30px;width:20px;height:20px;pointer-events:none;animation:fall linear forwards}
+.bit svg{display:block;stroke:var(--ink);stroke-width:1.500}
+@keyframes fall{to{transform:translateY(calc(100vh + 60px)) rotate(var(--spin))}}
+</style>
+<dialog id="finale" aria-labelledby="tada"><div class="show">
+  <h2 id="tada">Ta-da!</h2>
+  <div id="curtsy"></div>
+  <div id="why"></div>
+  <p id="time"></p>
+  <div id="bows">
+    <button class="btn main" type="button" id="again">Next board</button>
+    <button class="btn" type="button" id="copy">Copy result</button>
+    <button class="btn" type="button" id="close">See the board</button>
+  </div>
+</div></dialog>
+
+<script>
+/* ---------- The puzzle engine: looks, boards, solver ---------- */
+
+// A look is 0..26: coat + 3 * markings + 9 * eyes, each trait 0, 1 or 2.
+const trait = (look, t) => (t === 0 ? look : t === 1 ? (look / 3) | 0 : (look / 9) | 0) % 3;
+const lookOf = (coat, marks, eyes) => coat + 3 * marks + 9 * eyes;
+
+// The one look that completes a trick with a and b. Three values are all alike
+// or all different exactly when they add up to a multiple of three.
+const THIRD = Array.from({ length: 27 }, (_, a) => Array.from({ length: 27 }, (_, b) =>
+  lookOf(...[0, 1, 2].map(t => (6 - trait(a, t) - trait(b, t)) % 3))));
+const isTrick = (a, b, c) => THIRD[a][b] === c;
+
+const LEVELS = {
+  // n: grid size. traits: 2 leaves the eyes out. min: smallest room. spots: how many
+  // seatings position alone allows. theme: odds that a room sticks to 1 or 2 values of
+  // a trait. tier: hardest reasoning allowed. hard: fewest steps at the top tier.
+  // need: fewest deductions from the trick rule and from the seating rules.
+  kitten: { n: 6, traits: 2, min: 2, spots: [2, 8], theme: [0.45, 0.4], tier: 2, hard: 0, need: [2, 2] },
+  house: { n: 6, traits: 3, min: 3, spots: [5, 30], theme: [0.25, 0.45], tier: 3, hard: 1, need: [3, 3] },
+  alley: { n: 9, traits: 3, min: 4, spots: [20, 1200], theme: [0.3, 0.45], tier: 3, hard: 0, need: [5, 4] },
+  tiger: { n: 9, traits: 3, min: 5, spots: [150, 1500], theme: [0.16, 0.5], tier: 5, hard: 1, need: [7, 6] },
+};
+
+const SALT = 'cat-trick-42';                                  // the same for everyone, so board numbers are too
+function seeded(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  let s = h >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Everything about a grid that depends only on its rooms: units (rows, columns,
+// rooms, in that order) and which squares rule each other out.
+function geometry(n, room) {
+  const cells = n * n, units = Array.from({ length: 3 * n }, () => []);
+  for (let c = 0; c < cells; c++) {
+    units[(c / n) | 0].push(c);
+    units[n + (c % n)].push(c);
+    units[2 * n + room[c]].push(c);
+  }
+  const clash = Array.from({ length: cells }, () => new Uint8Array(cells));
+  const sees = Array.from({ length: cells }, () => []);
+  for (let a = 0; a < cells; a++) for (let b = 0; b < cells; b++) {
+    if (a === b) continue;
+    const dr = Math.abs(((a / n) | 0) - ((b / n) | 0)), dc = Math.abs((a % n) - (b % n));
+    if (!dr || !dc || room[a] === room[b] || (dr < 2 && dc < 2)) { clash[a][b] = 1; sees[a].push(b); }
+  }
+  return { units, clash, sees };
+}
+
+// All ways to seat the cats by position alone (the Meowdoku half of the rules).
+function seatings(n, room, limit) {
+  const found = [], cols = new Array(n);
+  const go = (r, usedCols, usedRooms) => {
+    if (r === n) { found.push(cols.slice()); return found.length > limit; }
+    for (let c = 0; c < n; c++) {
+      const k = room[r * n + c];
+      if (usedCols >> c & 1 || usedRooms >> k & 1 || (r && Math.abs(cols[r - 1] - c) < 2)) continue;
+      cols[r] = c;
+      if (go(r + 1, usedCols | 1 << c, usedRooms | 1 << k)) return true;
+    }
+    return false;
+  };
+  go(0, 0, 0);
+  return found;
+}
+
+/* One step of human-style reasoning. alive[c]: square c is still possible.
+   on[c]: a cat has been picked there. Returns the simplest deduction as
+   { kind, tier, put, kill, ... }, null when stuck, or { kind: 'dead' }. */
+const FAMILIES = [[2, 0], [2, 1], [0, 2], [1, 2], [0, 1], [1, 0]];   // rooms in rows, rooms in columns, ...
+function nextStep(B, alive, on, maxTier) {
+  const { n, units, clash, look, trio } = B;
+  const left = units.map(u => u.filter(c => alive[c]));
+  const roomLeft = k => left[2 * n + k];
+  if (left.some(u => !u.length)) return { kind: 'dead' };
+
+  // Tier 1: a row, column or room with one square left; a trio with two cats in.
+  for (const f of [2, 0, 1]) for (let i = 0; i < n; i++) {
+    const u = f * n + i;
+    if (left[u].length === 1 && !on[left[u][0]]) return { kind: 'only', tier: 1, unit: u, put: left[u][0], kill: [] };
+  }
+  for (const rooms of trio) for (let x = 0; x < 3; x++) {
+    const third = roomLeft(rooms[x]), a = roomLeft(rooms[(x + 1) % 3]), b = roomLeft(rooms[(x + 2) % 3]);
+    if (a.length > 1 || b.length > 1 || third.length < 2) continue;
+    const want = THIRD[look[a[0]]][look[b[0]]], kill = third.filter(c => look[c] !== want);
+    if (kill.length) return { kind: 'finish', tier: 1, put: -1, kill, from: [a[0], b[0]], room: rooms[x], want };
+  }
+  if (maxTier < 2) return null;
+
+  // Tier 2: k units of one family confined to k of another (k = 1 here).
+  const confined = (k, tier) => {
+    for (const [f, g] of FAMILIES) {
+      const spans = [];
+      for (let i = 0; i < n; i++) {
+        const list = left[f * n + i];
+        if (list.length < 2) continue;
+        let mask = 0;
+        for (const c of list) mask |= 1 << (g === 0 ? (c / n) | 0 : g === 1 ? c % n : B.room[c]);
+        spans.push([i, mask]);
+      }
+      const pick = (from, chosen, mask) => {
+        if (chosen.length === k) {
+          const inside = new Set(chosen.flatMap(i => left[f * n + i])), targets = [], kill = [];
+          for (let j = 0; j < n; j++) if (mask >> j & 1) {
+            targets.push(g * n + j);
+            for (const c of left[g * n + j]) if (!inside.has(c)) kill.push(c);
+          }
+          return kill.length ? { kind: 'confined', tier, put: -1, kill, from: chosen.map(i => f * n + i), into: targets } : null;
+        }
+        for (let s = from; s < spans.length; s++) {
+          const m = mask | spans[s][1];
+          let bits = 0;
+          for (let v = m; v; v &= v - 1) bits++;
+          if (bits > k) continue;
+          const hit = pick(s + 1, [...chosen, spans[s][0]], m);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      const hit = pick(0, [], 0);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  let hit = confined(1, 2);
+  if (hit) return hit;
+
+  // Tier 2: one room is down to a single value of a trait, which limits the third room.
+  for (const sure of [2, 1]) for (const rooms of trio) for (let t = 0; t < B.traits; t++) {
+    const has = rooms.map(k => roomLeft(k).reduce((m, c) => m | 1 << trait(look[c], t), 0));
+    for (let x = 0; x < 3; x++) {
+      const y = (x + 1) % 3, z = (x + 2) % 3;
+      const single = m => (m & (m - 1)) === 0;
+      if (single(has[y]) + single(has[z]) !== sure) continue;
+      let ok = 0;
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++)
+        if (has[y] >> a & 1 && has[z] >> b & 1) ok |= 1 << (6 - a - b) % 3;
+      const kill = roomLeft(rooms[x]).filter(c => !(ok >> trait(look[c], t) & 1));
+      if (kill.length) return { kind: 'lock', tier: 2, put: -1, kill, trait: t, rooms: [rooms[y], rooms[z]], has: [has[y], has[z]], room: rooms[x], ok };
+    }
+  }
+  if (maxTier < 3) return null;
+
+  // Tier 3: a cat here would leave some row, column or room with nowhere to go.
+  for (const f of [2, 0, 1]) for (let i = 0; i < n; i++) {
+    const u = f * n + i;
+    if (left[u].length < 2 || left[u].length > 6) continue;
+    const kill = [];
+    for (let c = 0; c < n * n; c++) if (alive[c] && !left[u].includes(c) && left[u].every(d => clash[c][d])) kill.push(c);
+    if (kill.length) return { kind: 'crowd', tier: 3, put: -1, kill, unit: u };
+  }
+
+  // Tiers 3 to 5: no partners. For each cat in one room, name the look that would
+  // finish the trick and see whether it is still around and allowed to join in.
+  const partners = lookups => {
+    for (const rooms of trio) for (let x = 0; x < 3; x++) {
+      let A = roomLeft(rooms[(x + 1) % 3]), C = roomLeft(rooms[(x + 2) % 3]);
+      let ka = rooms[(x + 1) % 3], kc = rooms[(x + 2) % 3];
+      if (A.length > C.length) [A, C, ka, kc] = [C, A, kc, ka];
+      if (A.length !== lookups) continue;
+      const kill = roomLeft(rooms[x]).filter(b => !A.some(a => !clash[a][b] &&
+        C.some(c => look[c] === THIRD[look[a]][look[b]] && !clash[c][a] && !clash[c][b])));
+      if (kill.length) return { kind: 'partner', tier: lookups + 2, put: -1, kill, few: ka, other: kc, room: rooms[x], lookups };
+    }
+    return null;
+  };
+  if ((hit = partners(1)) || maxTier < 4) return hit;
+  if ((hit = confined(2, 4)) || (hit = partners(2)) || maxTier < 5) return hit;
+  return confined(3, 5) || partners(3);
+}
+
+const EFFORT = [0, 1, 2, 3, 5, 8];
+const SET_STEPS = new Set(['finish', 'lock', 'partner']);
+
+// Solve by reasoning alone, never guessing. Returns null if that is not enough.
+function reason(B, maxTier) {
+  const cells = B.n * B.n, alive = new Uint8Array(cells).fill(1), on = new Uint8Array(cells);
+  let placed = 0, effort = 0, setSteps = 0, seatSteps = 0, swaps = 0, last = null, top = 0;
+  const path = [];
+  while (placed < B.n) {
+    const s = nextStep(B, alive, on, maxTier);
+    if (!s || s.kind === 'dead') return null;
+    path.push(s);
+    effort += EFFORT[s.tier];
+    if (s.tier >= maxTier - (maxTier > 4)) top++;
+    if (s.kind !== 'only') {
+      const isSet = SET_STEPS.has(s.kind);
+      isSet ? setSteps++ : seatSteps++;
+      if (last !== null && last !== isSet) swaps++;
+      last = isSet;
+    }
+    for (const c of s.kill) alive[c] = 0;
+    if (s.put >= 0) { on[s.put] = 1; placed++; for (const c of B.sees[s.put]) alive[c] = 0; }
+  }
+  return { path, effort, setSteps, seatSteps, swaps, top, on };
+}
+
+function makeBoard(level, number) {
+  const L = LEVELS[level], { n } = L, rnd = seeded(`${SALT}/${level}/${number}`);
+  const int = k => (rnd() * k) | 0;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const next = Array.from({ length: n * n }, (_, c) => [
+    c >= n && c - n, c < n * n - n && c + n, c % n > 0 && c - 1, c % n < n - 1 && c + 1].filter(v => v !== false));
+
+  for (let tries = 1; ; tries++) {
+    // Seat the cats first, then grow a room around each one.
+    let seat;
+    do seat = shuffle(Array.from({ length: n }, (_, i) => i)); while (seat.some((c, r) => r && Math.abs(c - seat[r - 1]) < 2));
+    const room = new Int8Array(n * n).fill(-1), size = new Array(n).fill(1);
+    seat.forEach((c, r) => { room[r * n + c] = r; });
+    for (let open = n * n - n; open; open--) {
+      let best = -1, bestScore = Infinity;
+      for (let c = 0; c < n * n; c++) if (room[c] < 0) for (const d of next[c]) if (room[d] >= 0) {
+        const score = size[room[d]] * (0.35 + rnd());
+        if (score < bestScore) { bestScore = score; best = c * n * n + d; }
+      }
+      const c = (best / (n * n)) | 0, k = room[best % (n * n)];
+      room[c] = k; size[k]++;
+    }
+    if (Math.min(...size) < L.min) continue;
+    const tag = [];                                          // number the rooms in reading order, which gives nothing away
+    for (let c = 0; c < n * n; c++) room[c] = tag[room[c]] ??= tag.filter(v => v !== undefined).length;
+    const seats = seatings(n, room, L.spots[1]);
+    if (seats.length < L.spots[0] || seats.length > L.spots[1]) continue;
+
+    // Share the rooms out between the trios so that same-colored rooms rarely touch.
+    let trio = null, fewest = Infinity;
+    for (let i = 0; i < 40; i++) {
+      const order = shuffle(Array.from({ length: n }, (_, k) => k)), of = [];
+      order.forEach((k, j) => { of[k] = (j / 3) | 0; });
+      let touching = 0;
+      for (let c = 0; c < n * n; c++) for (const d of next[c]) if (d > c && room[c] !== room[d] && of[room[c]] === of[room[d]]) touching++;
+      if (touching < fewest) { fewest = touching; trio = Array.from({ length: n / 3 }, (_, h) => order.slice(h * 3, h * 3 + 3).sort((a, b) => a - b)); }
+    }
+    const B = { level, number, n, traits: L.traits, room, trio, seat, ...geometry(n, room) };
+    B.trioOf = []; trio.forEach((rooms, h) => rooms.forEach(k => { B.trioOf[k] = h; }));
+
+    for (let dress = 0; dress < 30; dress++) {
+      // Dress the solution so each trio is a trick, then the decoys.
+      const allowed = Array.from({ length: n }, () => []), goal = Array.from({ length: n }, () => [1, 1, 1]);
+      for (const rooms of trio) {
+        let alike = 0;
+        for (let t = 0; t < L.traits; t++) {
+          if (alike < L.traits - 1 && rnd() < 0.4) { alike++; const v = int(3); for (const k of rooms) goal[k][t] = v; }
+          else shuffle([0, 1, 2]).forEach((v, i) => { goal[rooms[i]][t] = v; });
+        }
+      }
+      for (let k = 0; k < n; k++) {
+        let strict = 0;
+        for (const t of shuffle([0, 1, 2])) {
+          if (t >= L.traits) { allowed[k][t] = [1]; continue; }
+          const others = shuffle([0, 1, 2].filter(v => v !== goal[k][t])), p = rnd();
+          const extra = p < L.theme[0] && !strict && B.units[2 * n + k].length <= n + 1 ? 0 : p < L.theme[0] + L.theme[1] ? 1 : 2;
+          if (!extra) strict++;
+          allowed[k][t] = [goal[k][t], ...others.slice(0, extra)];
+        }
+      }
+      const look = new Int8Array(n * n);
+      for (let c = 0; c < n * n; c++) look[c] = lookOf(...allowed[room[c]].map(v => v[int(v.length)]));
+      seat.forEach((c, r) => { look[r * n + c] = lookOf(...goal[room[r * n + c]]); });
+      B.look = look;
+      const share = [0, 1, 2].slice(0, L.traits).map(t => look.reduce((s, l) => (s[trait(l, t)]++, s), [0, 0, 0]));
+      if (Math.min(...share.flat()) < n * n * 0.17) continue;
+
+      // Exactly one seating may satisfy every trio.
+      let fits = 0;
+      for (const s of seats) {
+        const at = []; s.forEach((c, r) => { at[room[r * n + c]] = look[r * n + c]; });
+        if (trio.every(([a, b, c]) => isTrick(at[a], at[b], at[c])) && ++fits > 1) break;
+      }
+      if (fits !== 1) continue;
+      const how = reason(B, L.tier);
+      if (!how || how.setSteps < L.need[0] || how.seatSteps < L.need[1] || how.top < L.hard) continue;
+      B.stats = { tries, seatings: seats.length, effort: how.effort, setSteps: how.setSteps, seatSteps: how.seatSteps, swaps: how.swaps, steps: how.path.length };
+      return B;
+    }
+  }
+}
+</script>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id);
+const COLOR = ['pink', 'blue', 'yellow'];
+const WORD = [['white', 'ginger', 'black'], ['plain', 'striped', 'patched'], ['asleep', 'wide awake', 'in shades']];
+const TRAIT = ['coats', 'markings', 'eyes'];
+const NAME = { today: 'Today', kitten: 'Kitten', house: 'House', alley: 'Alley', tiger: 'Tiger' };
+const COUNT = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/* ---------- Drawing ---------- */
+const use = id => `<use href="#${id}"/>`;
+const cat = (look, extra = '') => {
+  const m = trait(look, 1);
+  return `<svg class="cat c${trait(look, 0)}" viewBox="0 0 64 64" aria-hidden="true" ${extra}>${use('head')}${m ? use('m' + m) : ''}${use('mug')}${use('e' + trait(look, 2))}</svg>`;
+};
+const suit = t => `<svg class="suit" viewBox="0 0 24 24" aria-hidden="true">${use('s' + t)}</svg>`;
+const describe = (look, traits = 3) => `${WORD[1][trait(look, 1)]} ${WORD[0][trait(look, 0)]} cat${traits < 3 ? '' : [', asleep', ', wide awake', ' in shades'][trait(look, 2)]}`;
+
+// An upturned top hat with up to three cats looking out of it.
+const hatArt = (t, looks, fresh = []) => `<svg class="hat t${t}" viewBox="0 0 150 114" aria-hidden="true">
+  <g stroke="#1c0b16" stroke-width="3" stroke-linejoin="round"><ellipse cx="75" cy="46" rx="70" ry="11" class="felt"/><ellipse cx="75" cy="46" rx="58" ry="8" fill="#1c0b16"/></g>
+  <g clip-path="url(#rim)">${[0, 2, 1].map(i => looks[i] == null ? '' : `<g${fresh[i] ? ` class="up" style="animation-delay:${(fresh[i] - 1) * 0.1}s"` : ''}>${cat(looks[i], `x="${[13, 53, 93][i]}" y="${i === 1 ? 4 : 8}" width="44" height="44" style="width:44px;height:44px"`)}</g>`).join('')}</g>
+  <path class="felt" d="M27 52C31 72 31 90 24 105C50 114 100 114 126 105C119 90 119 72 123 52Z" stroke="#1c0b16" stroke-width="3" stroke-linejoin="round"/>
+  <path class="shade" d="M103 55C101 74 101 93 106 109.500C114 108.300 121 106.800 126 105C119 90 119 72 123 52Z"/>
+  <path d="M27 54C28.800 59 29.600 64 30 68.500C58 75.500 92 75.500 120 68.500C120.400 64 121.200 59 123 54Z" fill="#1c0b16"/>
+  <path class="felt" d="M5 46A70 11 0 0 0 145 46H133A58 8 0 0 1 17 46Z"/><path d="M5 46A70 11 0 0 0 145 46M17 46A58 8 0 0 0 133 46" fill="none" stroke="#1c0b16" stroke-width="3"/>
+  <svg x="64" y="81" width="22" height="22" viewBox="0 0 24 24" fill="#1c0b16">${use('s' + t)}</svg></svg>`;
+
+const wallPath = (n, room) => {
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const k = room[r * n + c];
+    if (c < n - 1 && room[r * n + c + 1] !== k) d += `M${c + 1} ${r}V${r + 1}`;
+    if (r < n - 1 && room[r * n + n + c] !== k) d += `M${c} ${r + 1}H${c + 1}`;
+  }
+  return `<svg id="walls" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+};
+
+/* ---------- What is remembered in this browser ---------- */
+const store = (() => {
+  let kept = {};
+  try { kept = JSON.parse(localStorage.getItem('cat-trick')) || {}; } catch {}
+  const s = { auto: true, clock: true, tab: 'kitten', at: {}, boards: {}, best: {}, solved: {}, ...kept };
+  return { s, save() { try { localStorage.setItem('cat-trick', JSON.stringify(s)); } catch {} } };
+})();
+const mem = store.s;
+
+/* ---------- The game ---------- */
+let B, tab, number, marks, past = [], ms = 0, hints = 0, done = false, tip = null, cells = [], said = '';
+const two = v => String(v).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const dayLevel = date => { const [y, m, d] = date.split('-').map(Number), day = new Date(y, m - 1, d).getDay(); return day === 0 || day === 6 ? 'alley' : 'house'; };
+const clockText = t => { const s = Math.floor(t / 1000), h = Math.floor(s / 3600); return (h ? h + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60); };
+const key = () => `${tab}-${number}`;
+const picks = () => { const p = []; marks.forEach((m, c) => { if (m === 2) p.push(c); }); return p; };
+const seen = c => B.sees[c].some(d => marks[d] === 2);
+const face = c => marks[c] === 2 ? 'pick' : marks[c] === 1 || (mem.auto && seen(c)) ? 'dark' : 'lit';
+
+function open(toTab, toNumber, keep) {
+  tab = toTab;
+  number = tab === 'today' ? today() : Math.max(1, Math.min(99999, toNumber || mem.at[tab] || 1));
+  const level = tab === 'today' ? dayLevel(number) : tab;
+  B = makeBoard(level, number);
+  const old = keep || mem.boards[key()] || {};
+  marks = Uint8Array.from({ length: B.n * B.n }, (_, c) => +(old.m || '')[c] || 0);
+  ms = old.ms || 0; hints = old.hints || 0; done = !!old.done; past = []; tip = null; said = '';
+  mem.tab = tab;
+  if (tab !== 'today') mem.at[tab] = number;
+  const hash = tab === 'today' ? '#today' : `#${tab}-${number}`;
+  if (location.hash !== hash) try { location.replace(hash); } catch {}
+  document.querySelectorAll('#levels button').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+  });
+  $('which').textContent = tab === 'today' ? new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long' }) : `${NAME[tab]} ${number}`;
+  if (tab !== 'today') { $('jumpLevel').value = tab; $('jumpNumber').value = number; }
+  build(); draw(); keepIt();
+}
+
+function build() {
+  const { n, room, look, trioOf, traits } = B, corner = [];
+  for (let c = 0; c < n * n; c++) corner[room[c]] = c;                      // the last square of each room carries its suit
+  $('board').dataset.n = n;
+  $('board').style.gridTemplate = `repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+  let html = '';
+  for (let r = 0; r < n; r++) {
+    html += '<div role="row">';
+    for (let c = r * n; c < r * n + n; c++) {
+      const t = trioOf[room[c]];
+      html += `<button type="button" role="gridcell" class="cell t${t}" data-c="${c}" tabindex="${c ? -1 : 0}">${cat(look[c])}${corner[room[c]] === c ? suit(t) : ''}</button>`;
+    }
+    html += '</div>';
+  }
+  $('board').innerHTML = html + wallPath(n, room);
+  cells = [...$('board').querySelectorAll('.cell')];
+  hatLooks = [];
+}
+
+// Rule breaks among the picks, in the order they get mentioned.
+function trouble() {
+  const { n, room, trio, look, traits, trioOf } = B, p = picks(), bad = new Set();
+  let line = '';
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+    const a = p[i], b = p[j];
+    if (!B.clash[a][b]) continue;
+    bad.add(a).add(b);
+    const ra = Math.floor(a / n), rb = Math.floor(b / n);
+    line = line || (ra === rb ? `Two picked cats in row ${ra + 1}. Only one can stay.`
+      : a % n === b % n ? `Two picked cats in column ${a % n + 1}. Only one can stay.`
+      : room[a] === room[b] ? `Two picked cats in the same ${COLOR[trioOf[room[a]]]} room. Only one can stay.`
+      : 'Two picked cats are touching. They\'re cats, so no.');
+  }
+  const acts = trio.map((rooms, t) => {
+    const at = rooms.map(k => p.filter(c => room[c] === k)), has = at.map(l => l.length === 1 ? look[l[0]] : null);
+    const count = has.filter(l => l !== null).length;
+    let off = [];
+    if (count === 3) off = [0, 1, 2].slice(0, traits).filter(x => has.reduce((s, l) => s + trait(l, x), 0) % 3);
+    if (off.length && !line) {
+      const x = off[0], v = has.map(l => trait(l, x)), pair = v.find((a, i) => v.indexOf(a) !== i), odd = v.find(a => a !== pair);
+      line = `No trick in the ${COLOR[t]} hat: two are ${WORD[x][pair]} and one is ${WORD[x][odd]}.`;
+    }
+    return { has, count, off };
+  });
+  return { bad, acts, line, won: p.length === n && !bad.size && acts.every(a => a.count === 3 && !a.off.length) };
+}
+
+let hatLooks = [];
+function draw() {
+  const { n, room, look, trioOf, traits } = B, t = trouble(), p = picks().length;
+  const ring = new Set(tip && tip.ring), out = new Set(tip && tip.out);
+  cells.forEach((el, c) => {
+    const f = face(c);
+    el.className = `cell t${trioOf[room[c]]}${f === 'lit' ? '' : ' ' + f}${t.bad.has(c) ? ' clash' : ''}${ring.has(c) ? ' ring' : ''}${out.has(c) ? ' out' : ''}`;
+    el.setAttribute('aria-label', `Row ${Math.floor(c / n) + 1}, column ${c % n + 1}, ${COLOR[trioOf[room[c]]]} room ${B.trio[trioOf[room[c]]].indexOf(room[c]) + 1}: ${describe(look[c], traits)}. ${{ lit: 'Lit', dark: 'Light out', pick: 'Picked' }[f]}.`);
+  });
+  t.acts.forEach((a, h) => {
+    let el = $('hats').children[h];
+    if (!el || $('hats').children.length !== t.acts.length) {
+      $('hats').innerHTML = t.acts.map(() => '<div class="act"><div></div><b></b></div>').join('');
+      hatLooks = []; el = $('hats').children[h];
+    }
+    const old = hatLooks[h];
+    if (!old || a.has.some((l, i) => l !== old[i])) { el.firstChild.innerHTML = hatArt(h, a.has, a.has.map((l, i) => +(l !== null && (!old || old[i] !== l)))); hatLooks[h] = a.has; }
+    const good = a.count === 3 && !a.off.length;
+    el.className = 'act' + (good ? ' good' : a.off.length ? ' bad' : '');
+    el.lastChild.textContent = good ? 'Trick!' : a.off.length ? `${TRAIT[a.off[0]][0].toUpperCase()}${TRAIT[a.off[0]].slice(1)} clash` : `${a.count} of 3`;
+  });
+  $('undo').disabled = !past.length || done;
+  $('clear').disabled = !marks.some(Boolean);
+  $('hint').disabled = done;
+  $('hint').textContent = tip ? tip.label : 'Hint';
+  $('hint').classList.toggle('main', !done);
+  $('next').classList.toggle('main', done);
+  $('board').classList.toggle('over', done);
+  $('frame').classList.toggle('won', done);
+  $('say').textContent = tip ? tip.text : t.line || said || (done ? 'Solved. The house goes wild.'
+    : !marks.some(Boolean) ? `Pick ${COUNT[n]} cats: one in every row, column and room, none touching. Each color's three must make a trick.${mem.taught ? '' : ' The ? button explains tricks.'}`
+    : p === n - 1 ? 'One more cat to go.' : `${COUNT[p][0].toUpperCase()}${COUNT[p].slice(1)} of ${COUNT[n]} picked.`);
+  tick();
+  return t;
+}
+
+function keepIt() {
+  delete mem.boards[key()];
+  mem.boards[key()] = { m: marks.join(''), ms, hints, done };
+  const all = Object.keys(mem.boards);
+  for (const k of all.slice(0, Math.max(0, all.length - 80))) delete mem.boards[k];
+  store.save();
+}
+
+function change(fn) {
+  if (done) return;
+  const before = marks.slice();
+  fn();
+  if (before.every((m, c) => m === marks[c])) return;
+  past.push(before);
+  if (past.length > 300) past.shift();
+  settle();
+}
+function settle() {
+  tip = null;
+  coach();
+  const t = draw();
+  if (t.won) win(); else keepIt();
+}
+// The first few taps of a new player get a word of explanation.
+function coach() {
+  said = '';
+  const p = marks.includes(2), d = marks.includes(1), first = bit => !(mem.taught & bit) && (mem.taught |= bit);
+  if (d && !p && first(1)) said = 'Light out means "not this one". Tap it again if you want to pick that cat after all.';
+  else if (p && first(2)) said = mem.auto ? 'Picked. Its row, its column, its room and its neighbors go dark by themselves.' : 'Picked. Nobody else can sit in its row, its column, its room or next to it.';
+}
+
+const tap = c => change(() => { const f = face(c); marks[c] = f === 'lit' ? 1 : f === 'dark' ? 2 : 0; });
+
+/* ---------- Hints: the solver explains its easiest next step ---------- */
+const list = a => a.length < 2 ? String(a[0]) : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+function units(us) {                                                        // [row 2, row 3] -> "rows 2 and 3"
+  const f = Math.floor(us[0] / B.n), what = ['row', 'column', 'room'][f];
+  if (f === 2) return us.length === 1 ? 'one room' : `${COUNT[us.length]} rooms`;
+  return `${what}${us.length > 1 ? 's' : ''} ${list(us.map(u => u % B.n + 1).sort((a, b) => a - b))}`;
+}
+function explain(s, alive) {
+  const { n, look, trioOf } = B, lit = u => B.units[u].filter(c => alive[c]), many = s.kill.length > 1;
+  const crossed = many ? 'the crossed cats are out' : 'the crossed cat is out';
+  if (s.kind === 'only') {
+    const f = Math.floor(s.unit / n);
+    return { ring: [s.put], text: `The ringed cat is the last one possible in ${f === 2 ? 'its room' : units([s.unit])}, so it has to be picked.` };
+  }
+  if (s.kind === 'finish') return { ring: s.from, text: `The two ringed cats are in the ${COLOR[trioOf[s.room]]} hat. The trick needs a ${describe(s.want, B.traits)}, so ${crossed}.` };
+  if (s.kind === 'confined') {
+    const k = s.from.length, rooms = s.from[0] >= 2 * n, into = units(s.into), intoRoom = s.into[0] >= 2 * n;
+    const ring = s.from.flatMap(lit);
+    if (k === 1) return { ring, text: rooms
+      ? `The ringed cats are all that's left in their room, and they're all in ${into}. One of them gets picked, so ${crossed}.`
+      : `The ringed cats are all that's left in ${units(s.from)}, and they share a room. One of them gets picked, so ${crossed}.` };
+    return { ring, text: `The ringed cats are all that's left in ${units(s.from)}, and they only cover ${into}. That uses up ${k === 2 ? 'both' : `all ${COUNT[k]}`} ${intoRoom ? 'rooms' : into.split(' ')[0]}, so ${crossed}.` };
+  }
+  if (s.kind === 'lock') {
+    const w = WORD[s.trait], vals = m => [0, 1, 2].filter(v => m >> v & 1), hue = COLOR[trioOf[s.room]];
+    let [a, b] = s.has.map(vals), [ra, rb] = s.rooms;
+    if (a.length > b.length) { [a, b] = [b, a]; [ra, rb] = [rb, ra]; }
+    const ok = vals(s.ok), ring = [...lit(2 * n + ra), ...lit(2 * n + rb)], third = `the third cat in the ${hue} hat`;
+    if (b.length === 1) return { ring, text: a[0] === b[0]
+      ? `Everyone ringed is ${w[a[0]]}. So ${third} has to be ${w[a[0]]} too, and ${crossed}.`
+      : `In one ringed room everyone left is ${w[a[0]]}, in the other everyone is ${w[b[0]]}. So ${third} has to be ${w[ok[0]]}, and ${crossed}.` };
+    if (!b.includes(a[0])) return { ring, text: `In one ringed room everyone left is ${w[a[0]]}, in the other nobody is. So ${third} can't be ${w[a[0]]} either, and ${crossed}.` };
+    const never = b.find(v => v !== a[0]);
+    return { ring, text: `In one ringed room everyone left is ${w[a[0]]}, in the other they're ${w[a[0]]} or ${w[never]}. So ${third} is ${ok.map(v => w[v]).join(' or ')}, never ${w[never]}, and ${crossed}.` };
+  }
+  if (s.kind === 'crowd') {
+    const f = Math.floor(s.unit / n), where = f === 2 ? 'their room' : units([s.unit]);
+    return { ring: lit(s.unit), text: `Pick ${many ? 'any crossed cat' : 'the crossed cat'} and every ringed light goes out, which leaves ${where} with nobody. So ${crossed}.` };
+  }
+  const hue = COLOR[trioOf[s.room]];                                       // partner
+  return { ring: lit(2 * n + s.few), text: `${s.lookups === 1 ? `The ringed cat is in the ${hue} hat. Pair it` : `One of the ringed cats goes in the ${hue} hat. Pair ${s.lookups === 2 ? 'either' : 'any'} of them`} with ${many ? 'a' : 'the'} crossed cat, and the third cat you'd need is missing or can't sit there. So ${crossed}.` };
+}
+
+function hint() {
+  if (done) return;
+  if (tip) { const go = tip.go; change(go); return; }
+  hints++;
+  const { n } = B, answer = new Set(B.seat.map((c, r) => r * n + c));
+  const wrong = picks().filter(c => !answer.has(c)), lost = [...answer].filter(c => marks[c] === 1);
+  if (wrong.length) tip = { ring: [wrong[0]], out: [], label: 'Unpick it', text: 'Something went wrong earlier: the ringed cat can\'t be one of the picks.', go: () => { marks[wrong[0]] = 0; } };
+  else if (lost.length) tip = { ring: [lost[0]], out: [], label: 'Light it', text: 'Something went wrong earlier: the ringed cat\'s light shouldn\'t be out.', go: () => { marks[lost[0]] = 0; } };
+  else {
+    const on = Uint8Array.from(marks, m => m === 2 ? 1 : 0), alive = Uint8Array.from(marks, (m, c) => m === 2 || (m === 0 && !seen(c)) ? 1 : 0);
+    const s = nextStep(B, alive, on, 5);
+    if (!s || s.kind === 'dead') return;
+    const e = explain(s, alive);
+    tip = { ...e, out: s.kill, label: s.put >= 0 ? 'Pick it' : s.kill.length > 1 ? 'Lights out' : 'Light out',
+      go: () => { if (s.put >= 0) marks[s.put] = 2; for (const c of s.kill) marks[c] = 1; } };
+  }
+  draw(); keepIt();
+}
+
+/* ---------- The finale ---------- */
+function win() {
+  done = true; tip = null; said = '';
+  const level = tab === 'today' ? 'today' : tab, had = mem.best[level];
+  mem.solved[level] = (mem.solved[level] || 0) + 1;
+  const record = !hints && (!had || ms < had);
+  if (record) mem.best[level] = ms;
+  draw(); keepIt(); tally();
+  $('time').textContent = `${mem.clock ? clockText(ms) + ', ' : ''}${hints ? `with ${COUNT[hints] || hints} hint${hints > 1 ? 's' : ''}` : 'no hints'}${record && had && mem.clock ? ', your best yet' : ''}`;
+  if (!mem.clock) $('time').textContent = $('time').textContent.replace(/^./, x => x.toUpperCase());
+  const p = picks();
+  $('curtsy').innerHTML = B.trio.map((rooms, t) =>
+    `<div class="act">${hatArt(t, rooms.map(k => B.look[p.find(c => B.room[c] === k)]), [1, 2, 3])}</div>`).join('');
+  $('why').innerHTML = B.trio.map((rooms, t) => {
+    const looks = rooms.map(k => B.look[p.find(c => B.room[c] === k)]);
+    const same = [], differ = [];
+    for (let x = 0; x < B.traits; x++) trait(looks[0], x) === trait(looks[1], x) ? same.push(`all ${WORD[x][trait(looks[0], x)]}`) : differ.push(TRAIT[x]);
+    return `<span>${COLOR[t][0].toUpperCase()}${COLOR[t].slice(1)}: ${same.length ? `${same.join(', ')}, different ${list(differ)}` : 'different in every way'}.</span>`;
+  }).join('');
+  $('again').textContent = tab === 'today' ? 'Play another' : 'Next board';
+  setTimeout(() => { if (!done || $('finale').open) return; $('finale').showModal(); confetti(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 900);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('div'), t = i % 3;
+    el.className = 'bit'; el.innerHTML = `<svg viewBox="0 0 24 24" fill="var(--t${t})">${use('s' + t)}</svg>`;
+    el.style.cssText = `left:${Math.random() * 100}%;animation-duration:${2 + Math.random() * 1.8}s;animation-delay:${Math.random() * 0.7}s;--spin:${Math.random() * 900 - 450}deg`;
+    el.onanimationend = () => el.remove();
+    $('finale').append(el);
+  }
+}
+function tally() {
+  const total = Object.values(mem.solved).reduce((a, b) => a + b, 0);
+  const best = Object.keys(NAME).filter(k => mem.best[k]).map(k => `${NAME[k]} ${clockText(mem.best[k])}`);
+  $('tally').textContent = total ? `Solved here so far: ${total}.${best.length ? ` Best without hints: ${best.join(', ')}.` : ''}` : '';
+}
+function nextBoard() {
+  $('finale').close();
+  const level = tab === 'today' ? dayLevel(number) : tab;
+  let k = tab === 'today' ? mem.at[level] || 1 : number + 1;
+  while ((mem.boards[`${level}-${k}`] || {}).done) k++;
+  keepIt(); open(level, k); scrollTo({ top: 0 });
+}
+
+/* ---------- Hands ---------- */
+let drag = null;
+const at = e => {
+  const r = $('board').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * B.n), y = Math.floor((e.clientY - r.top) / r.height * B.n);
+  return x < 0 || y < 0 || x >= B.n || y >= B.n ? -1 : y * B.n + x;
+};
+$('board').addEventListener('pointerdown', e => {
+  if (e.button || done || drag) return;
+  const c = at(e);
+  if (c < 0) return;
+  e.preventDefault();
+  $('board').setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, from: c, x: e.clientX, y: e.clientY, paint: -1, before: marks.slice() };
+});
+$('board').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const c = at(e);
+  const size = $('board').clientWidth / B.n;
+  if (drag.paint < 0 && (c < 0 || c === drag.from || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < size * 0.4)) return;   // a wobbly tap is still a tap
+  let news = false;
+  const brush = d => { if (d >= 0 && marks[d] !== 2 && (drag.paint ? face(d) === 'lit' : marks[d] === 1)) { marks[d] = drag.paint; news = true; } };
+  if (drag.paint < 0) { drag.paint = marks[drag.from] === 1 ? 0 : 1; tip = null; brush(drag.from); }
+  const far = Math.hypot(e.clientX - drag.x, e.clientY - drag.y), steps = Math.max(1, Math.ceil(far / (size / 3)));
+  for (let i = 1; i <= steps; i++) brush(at({ clientX: drag.x + (e.clientX - drag.x) * i / steps, clientY: drag.y + (e.clientY - drag.y) * i / steps }));
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (news) draw();
+});
+const lift = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { from, paint, before } = drag;
+  drag = null;
+  if (paint < 0) { if (e.type === 'pointerup') tap(from); return; }
+  const after = marks; marks = before; change(() => { marks = after; });
+};
+$('board').addEventListener('pointerup', lift);
+$('board').addEventListener('pointercancel', lift);
+$('board').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b && e.detail === 0) tap(+b.dataset.c); });   // keyboard and screen readers
+$('board').addEventListener('keydown', e => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  const c = +b.dataset.c, { n } = B, x = c % n, y = Math.floor(c / n);
+  const to = { ArrowLeft: x > 0 && c - 1, ArrowRight: x < n - 1 && c + 1, ArrowUp: y > 0 && c - n, ArrowDown: y < n - 1 && c + n }[e.key];
+  if (to !== undefined) { e.preventDefault(); if (to !== false) { b.tabIndex = -1; cells[to].tabIndex = 0; cells[to].focus(); } return; }
+  const k = e.key.toLowerCase();
+  if (k === 'x') change(() => { marks[c] = marks[c] === 1 ? 0 : 1; });
+  if (k === 'c') change(() => { marks[c] = marks[c] === 2 ? 0 : 2; });
+});
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $('finale').open || e.target.matches('input,select')) return;
+  if (e.key.toLowerCase() === 'u') $('undo').click();
+  if (e.key.toLowerCase() === 'h') $('hint').click();
+});
+$('undo').onclick = () => { if (!past.length || done) return; marks = past.pop(); tip = null; said = ''; draw(); keepIt(); };
+$('clear').onclick = () => { if (done) { done = false; ms = hints = 0; past = []; marks.fill(0); said = ''; draw(); keepIt(); } else change(() => marks.fill(0)); };
+$('hint').onclick = hint;
+$('next').onclick = nextBoard;
+$('again').onclick = nextBoard;
+$('close').onclick = () => $('finale').close();
+$('copy').onclick = async () => {
+  const text = `Cat Trick, ${tab === 'today' ? number : `${NAME[tab]} ${number}`}: solved in ${clockText(ms)}, ${hints ? `${hints} hint${hints > 1 ? 's' : ''}` : 'no hints'}. Try the same board: ${location.href}`;
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Couldn\'t copy'; }
+  setTimeout(() => { $('copy').textContent = 'Copy result'; }, 1600);
+};
+$('ask').onclick = () => $('rules').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+$('levels').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.tab !== tab) { keepIt(); open(b.dataset.tab); } };
+$('levels').onkeydown = e => {
+  const all = [...$('levels').children], i = all.indexOf(e.target), to = all[i + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0)];
+  if (to && to !== e.target) { to.focus(); to.click(); }
+};
+$('jump').onsubmit = e => { e.preventDefault(); keepIt(); open($('jumpLevel').value, Math.floor(+$('jumpNumber').value) || 1); scrollTo({ top: 0 }); };
+$('optAuto').onchange = e => { mem.auto = e.target.checked; tip = null; draw(); store.save(); };
+$('optClock').onchange = e => { mem.clock = e.target.checked; tick(); store.save(); };
+
+let lastTick = 0;
+function tick() { $('clock').textContent = mem.clock ? clockText(ms) : ''; }
+setInterval(() => {
+  const now = performance.now(), gone = now - lastTick;
+  lastTick = now;
+  if (done || document.hidden || !B || !marks.some(Boolean) || gone > 3000) return;
+  ms += gone; tick();
+}, 250);
+addEventListener('pagehide', () => B && keepIt());
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepIt(); else if (tab === 'today' && number !== today()) open('today'); });
+
+/* ---------- Pictures in the rules ---------- */
+{
+  const M = makeBoard('kitten', 'poster'), on = new Set(M.seat.map((c, r) => r * M.n + c));
+  $('mini').style.gridTemplate = `repeat(${M.n},1fr)/repeat(${M.n},1fr)`;
+  $('mini').innerHTML = [...M.look].map((l, c) => `<div class="cell t${M.trioOf[M.room[c]]} ${on.has(c) ? 'pick' : 'dark'}">${cat(l)}</div>`).join('') + wallPath(M.n, M.room);
+  const L = lookOf;
+  $('tricks').innerHTML = [
+    [[L(0, 1, 0), L(1, 0, 2), L(2, 2, 1)], 'Trick', 'Everything is different.'],
+    [[L(1, 1, 2), L(1, 1, 1), L(1, 1, 0)], 'Trick', 'Same coat, same markings, different eyes.'],
+    [[L(2, 0, 0), L(2, 1, 0), L(2, 2, 2)], 'Not a trick', 'Two are asleep and one is in shades.'],
+  ].map(([c, a, b]) => `<div class="trick"><span>${c.map(l => cat(l)).join('')}</span><span><b>${a}</b>${b}</span></div>`).join('');
+  $('steps').innerHTML = [['', 'Lit: could be this one'], ['dark', 'One tap: not this one'], ['pick', 'Two taps: picked']]
+    .map(([k, text]) => `<div><div class="cell t0 ${k}">${cat(L(1, 1, 2))}</div>${text}</div>`).join('');
+}
+
+/* ---------- Curtain up ---------- */
+const route = () => {
+  const m = /^#(kitten|house|alley|tiger)-(\d{1,5})$/.exec(location.hash);
+  return m ? [m[1], +m[2]] : location.hash === '#today' ? ['today'] : null;
+};
+$('optAuto').checked = mem.auto; $('optClock').checked = mem.clock;
+tally();
+open(...(route() || [NAME[mem.tab] ? mem.tab : 'kitten']));
+addEventListener('hashchange', () => { const r = route(); if (r && (r[0] !== tab || (r[1] && r[1] !== number))) { keepIt(); open(...r); } });
+}
+</script>
+</body>
+</html>
