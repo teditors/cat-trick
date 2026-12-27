@@ -208,7 +208,6 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
 #rules p+p{margin-top:10px}
 #rules p{max-width:62ch}
 .pic{margin:14px 0 0}
-@media (min-width:1000px){.wide{grid-column:span 2}}
 #mini{width:min(100%,236px);aspect-ratio:1;display:grid;position:relative;border:5px solid var(--ink);border-radius:8px;overflow:hidden}
 .trick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:2px solid var(--ink);line-height:1.250}
 .trick:last-child{border-bottom:2px solid var(--ink)}
@@ -239,7 +238,8 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
 #guide details{margin-top:24px;border-top:2px solid var(--ink);padding-top:10px}
 #guide summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
 #guide summary::before{content:"+";font-size:24px;line-height:1}#guide details[open] summary::before{content:"\2212"}
-#try{min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--lime);padding:0 20px;font-weight:600;margin-top:12px}
+#idea{display:inline-flex;align-items:center;text-decoration:none}
+#try,#idea{min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--lime);padding:0 20px;font-weight:600;margin-top:12px}
 </style>
 <section id="rules">
   <div class="wrap">
@@ -276,7 +276,7 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
         <button type="button" id="try">Try it on Kitten 1</button>
       </details>
     </div>
-    <div class="wide">
+    <div>
       <h3>Pick your board</h3>
       <p>Kitten is 6 by 6, and everyone's eyes are the same. House is 6 by 6 with all three things to check. Alley and Tiger are 9 by 9, and Tiger is the mean one.</p>
       <p>Today changes at midnight: a House board on weekdays, an Alley board on weekends. Every board is the same for everyone who opens it, so you can race someone on the same number.</p>
@@ -285,6 +285,11 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
         <input id="jumpNumber" type="number" min="1" max="99999" inputmode="numeric" aria-label="Board number" value="1">
         <button type="submit">Play it</button>
       </form>
+    </div>
+    <div>
+      <h3>Got an idea?</h3>
+      <p>Say what would make the show better. It opens a form on GitHub, where you'll need a free account. Suggestions are public, so leave out anything private.</p>
+      <a id="idea" target="_blank" rel="noopener" href="https://github.com/teditors/cat-trick/issues/new">Suggest an improvement</a>
     </div>
     <div>
       <h3>Settings</h3>
@@ -808,6 +813,7 @@ function open(toTab, toNumber, keep) {
   });
   $('which').textContent = tab === 'today' ? new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long' }) : `${NAME[tab]} ${number}`;
   if (tab !== 'today') { $('jumpLevel').value = tab; $('jumpNumber').value = number; }
+  $('idea').href = 'https://github.com/teditors/cat-trick/issues/new?body=' + encodeURIComponent(`What would make Cat Trick better?\n\n\n\n(Board on screen: ${tab === 'today' ? 'Today, ' + number : NAME[tab] + ' ' + number})`);
   build(); draw(); keepIt(); raise($('frame'));
 }
 
