@@ -227,6 +227,19 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
 #jump input{width:88px}
 #jump button{height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--lime);padding:0 20px;font-weight:600}
 .small{font-size:15px}
+#guide{grid-column:1/-1;background:#fff7ec;border:4px solid var(--ink);border-radius:16px;padding:22px clamp(14px,3vw,28px) 24px}
+#guide h3{font-size:30px}
+#guide ol{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:26px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+#guide h4{font:600 19px/1.25 Jost,sans-serif;margin:0 0 4px}
+.demo{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:66px}
+.demo .plan{display:grid;border:4px solid var(--ink);border-radius:8px;overflow:hidden;flex:none}
+.demo .cell{width:50px;height:50px}
+.demo .slim .cell{width:42px;height:42px}
+.demo>span{font-weight:600}
+#guide details{margin-top:24px;border-top:2px solid var(--ink);padding-top:10px}
+#guide summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+#guide summary::before{content:"+";font-size:24px;line-height:1}#guide details[open] summary::before{content:"\2212"}
+#try{min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--lime);padding:0 20px;font-weight:600;margin-top:12px}
 </style>
 <section id="rules">
   <div class="wrap">
@@ -247,6 +260,21 @@ h1{font-size:clamp(27px,13.500vw - 19px,46px);flex:1;white-space:nowrap;padding-
       <div class="pic steps" id="steps"></div>
       <p style="margin-top:14px">Every board has one answer, and you never have to guess. Hint finds the easiest next step and says why it works.</p>
       <p class="small">On a keyboard: arrows move, space taps, X puts a light out, C picks, U undoes, H hints.</p>
+    </div>
+    <div id="guide">
+      <h3>When you're stuck</h3>
+      <p>Mostly you're ruling cats out, not finding the right ones. Try these in order, looking only at the cats still lit. Every light you put out can set up another clue, so keep going back to the first.</p>
+      <ol>
+        <li><div class="demo" id="demo0"></div><h4>1. Look for rooms where everyone matches</h4><p>One blue room is all striped, another is all patched, so the third blue cat has to be plain. And if one is all ginger while another has no ginger, the third can't be ginger either.</p></li>
+        <li><div class="demo" id="demo1"></div><h4>2. Look for rooms squeezed into one line</h4><p>This room's last lit cats are all in one row, so one of them will use up that row. Everyone else in it goes out. It works in reverse too: if a row's lit cats all share one room, the rest of that room goes out.</p></li>
+        <li><div class="demo" id="demo2"></div><h4>3. Check around small rooms</h4><p>Pick either crossed cat and both ringed lights go out, leaving their room with nobody. So the crossed cats are out. Rows and columns with few lights left work the same way.</p></li>
+        <li><div class="demo" id="demo3"></div><h4>4. Finish the hat</h4><p>Two cats in a hat tell you exactly what the third looks like. Go through coat, markings and eyes: if the two match, the third matches them. If they differ, it's the one that's missing.</p></li>
+      </ol>
+      <p style="margin-top:22px">Watch the walls, not just the colors. A row that's all pink can still cross three different pink rooms. Kitten never needs the third strategy, so it's the place to practice.</p>
+      <details><summary>See them work together (spoils the start of Kitten 1)</summary>
+        <p>The top blue room is all patched and the bottom one is all striped, so the middle one needs a plain cat. Its patched cats go out. The two plain cats left are both in row 2, so everyone else in row 2 goes out too, before you've picked anyone.</p>
+        <button type="button" id="try">Try it on Kitten 1</button>
+      </details>
     </div>
     <div class="wide">
       <h3>Pick your board</h3>
@@ -1109,6 +1137,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keepI
   ].map(([c, a, b]) => `<div class="trick"><span>${c.map(l => cat(l)).join('')}</span><span><b>${a}</b>${b}</span></div>`).join('');
   $('steps').innerHTML = [['', 'Lit: could be this one'], ['dark', 'One tap: not this one'], ['pick', 'Two taps: picked']]
     .map(([k, text]) => `<div><div class="cell t0 ${k}">${cat(L(1, 1, 2))}</div>${text}</div>`).join('');
+}
+
+{                                                                           // the four strategies, each [square, look, state] in little walled plans
+  const L = lookOf;
+  const plan = (cols, rooms, list, slim) => `<div class="plan${slim ? ' slim' : ''}" style="grid-template-columns:repeat(${cols},auto)">${list.map(([t, look, state = ''], i) => {
+    const right = (i + 1) % cols && rooms[i] !== rooms[i + 1], down = i + cols < list.length && rooms[i] !== rooms[i + cols];
+    return `<div class="cell t${t} ${state}" style="${right ? 'border-right:4px solid #1c0b16;' : ''}${down ? 'border-bottom:4px solid #1c0b16;' : ''}">${cat(look)}</div>`;
+  }).join('')}</div>`;
+  $('demo0').innerHTML = plan(2, [0, 0], [[1, L(0, 1, 1)], [1, L(1, 1, 0)]], 1) + '<span>+</span>' + plan(2, [0, 0], [[1, L(2, 2, 2)], [1, L(0, 2, 1)]], 1) + '<span>=</span>' + plan(1, [0], [[1, L(1, 0, 1), 'pick']], 1);
+  $('demo1').innerHTML = plan(6, [0, 1, 1, 2, 2, 3], [[1, L(2, 0, 1), 'out'], [0, L(0, 1, 0), 'ring'], [0, L(1, 0, 2), 'ring'], [1, L(0, 2, 1), 'out'], [1, L(2, 1, 0), 'out'], [0, L(1, 2, 1), 'out']], 1);
+  $('demo2').innerHTML = plan(3, [0, 1, 1, 0, 1, 1], [[0, L(1, 1, 1), 'ring'], [1, L(2, 0, 0), 'out'], [1, L(0, 1, 1)], [0, L(0, 0, 0), 'ring'], [1, L(1, 2, 2), 'out'], [1, L(2, 1, 2)]]);
+  $('demo3').innerHTML = plan(1, [0], [[0, L(1, 0, 0), 'pick']]) + '<span>+</span>' + plan(1, [0], [[0, L(0, 1, 0), 'pick']]) + '<span>=</span>' + plan(1, [0], [[0, L(2, 2, 0), 'pick']]);
+  $('try').onclick = () => { keepIt(); open('kitten', 1); scrollTo({ top: 0 }); };
 }
 
 /* ---------- Curtain up ---------- */
